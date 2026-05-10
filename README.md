@@ -1,15 +1,44 @@
 # create-teamcode
 
-To install dependencies:
+Made with :heart: by Davis Luxenberg
+
+The Dairy TeamCode wizard CLI to create an FTC TeamCode project using the Dairy TeamCode plugin.
+
+## Usage
+
+Use any of the following.
+
+```bash
+npm create teamcode
+pnpm create teamcode
+yarn create teamcode
+bun create teamcode
+```
+
+## Development
+
+You must have [Bun](https://bun.sh) installed first.
 
 ```bash
 bun install
+bun start
 ```
 
-To run:
+## Building
+
+Will build to `dist/index.js`.
 
 ```bash
-bun run index.ts
+bun run build
 ```
 
-This project was created using `bun init` in bun v1.3.13. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+## Compiling
+
+Will compile executables for all architectures to `dist`.
+
+```bash
+bun run compile
+```
+
+> [!NOTE]
+> Does not seem to work on Windows, although this may just be my setup. Compiling on WSL works. You can also run `bun run compile:windows-x64` to just compile for windows, which does work.
