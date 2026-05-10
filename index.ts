@@ -1,30 +1,32 @@
 #!/usr/bin/env node
 import {
   cancel,
+  confirm,
   intro,
   path,
   group,
   text,
   select,
   tasks,
-  log,
   outro,
   multiselect,
   type Option,
-  isCancel,
+  type Task,
 } from "@clack/prompts";
 import os from "os";
 import degit from "degit";
-import pathUtil from "path";
-import { readFile, writeFile } from "fs/promises";
-import pc from "picocolors";
+import paths from "path";
+import { readFile, writeFile, glob } from "fs/promises";
+import { green, gray } from "picocolors";
 import { createGradle } from "./src/gradle";
 import { findAndroidStudio, findIntelliJ, openProject } from "./src/ides";
-
-const { green, gray } = pc;
+import { download } from "./src/git";
+import { addRunConfigurations } from "./src/configurations";
+import { isStandalone } from "./src/environment";
 
 intro(green("Dairy TeamCode Wizard"));
 
+const defaultDirectory = isStandalone() ? os.homedir() : process.cwd();
 const validDirectory = /^[\w -]+$/;
 
 type Template = "empty" | "pedro";
@@ -36,7 +38,7 @@ const inputs = await group(
       path({
         message: "Where would you like your project to created?",
         directory: true,
-        initialValue: os.homedir(),
+        initialValue: defaultDirectory,
       }),
     name: () =>
       text({
@@ -68,6 +70,10 @@ const inputs = await group(
         ],
         required: false,
       }),
+    samples: () =>
+      confirm({
+        message: "Would you like the SDK samples to be added to your project?",
+      }),
   },
   {
     onCancel: () => {
@@ -77,29 +83,31 @@ const inputs = await group(
   },
 );
 
-await tasks([
-  {
-    title: "Downloading template",
-    async task() {
-      const emitter = degit("github:Dairy-Foundation/Templates#teamcode-java");
-      emitter.on("warn", (warn) => log.warn(warn.message));
-      await emitter
-        .clone(pathUtil.join(inputs.location, inputs.name))
-        .catch((reason) => {
-          log.error(`Error: ${reason.code}`);
-          process.exit(0);
-        });
-      return "Downloaded template";
-    },
-  },
+const projectDir = paths.join(inputs.location, inputs.name);
+const teamcode = paths.join(
+  projectDir,
+  "src",
+  "main",
+  "java",
+  "org",
+  "firstinspires",
+  "ftc",
+  "teamcode",
+);
+
+const steps: Task[] = [];
+
+steps.push(
+  download(
+    "Downloading template",
+    "github:Dairy-Foundation/Templates#teamcode-java",
+    projectDir,
+    "Downloaded template",
+  ),
   {
     title: "Writing Gradle files",
     async task() {
-      const file = pathUtil.join(
-        inputs.location,
-        inputs.name,
-        "build.gradle.kts",
-      );
+      const file = paths.join(inputs.location, inputs.name, "build.gradle.kts");
       const oldGradle = await readFile(file, "utf-8");
       const newGradle = createGradle(
         oldGradle,
@@ -111,44 +119,56 @@ await tasks([
       return "Wrote Gradle files";
     },
   },
-]);
+);
 
 if (inputs.template == "pedro") {
-  await tasks([
+  steps.push(
+    download(
+      "Downloading Pedro Pathing",
+      "github:Pedro-Pathing/Quickstart/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedroPathing",
+      paths.join(teamcode, "pedroPathing"),
+      "Downloaded Pedro Pathing",
+    ),
+  );
+}
+
+if (inputs.samples) {
+  steps.push(
+    download(
+      "Downloading SDK samples",
+      "github:FIRST-Tech-Challenge/FtcRobotController/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples",
+      paths.join(teamcode, "samples"),
+      "Downloaded SDK samples",
+    ),
     {
-      title: "Downloading Pedro Pathing",
+      title: "Modifying SDK sample packages",
       async task() {
-        const emitter = degit(
-          "github:Pedro-Pathing/Quickstart/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedroPathing",
-          {
-            force: true,
-          },
-        );
-        emitter.on("warn", (warn) => log.warn(warn.message));
-        await emitter
-          .clone(
-            pathUtil.join(
-              inputs.location,
-              inputs.name,
-              "src",
-              "main",
-              "java",
-              "org",
-              "firstinspires",
-              "ftc",
-              "teamcode",
-              "pedroPathing",
-            ),
-          )
-          .catch((reason) => {
-            log.error(`Error: ${reason.code}`);
-            process.exit(0);
-          });
-        return "Downloaded Pedro Pathing";
+        const files = glob(paths.join(teamcode, "samples", "**", "*.java"));
+        for await (const file of files) {
+          const oldFile = await readFile(file, "utf-8");
+          const newFile = oldFile.replaceAll(
+            "org.firstinspires.ftc.robotcontroller.external.samples",
+            "org.firstinspires.ftc.temacode.samples",
+          );
+          await writeFile(file, newFile, "utf-8");
+        }
+        return "Modified SDK sample packages";
       },
     },
-  ]);
+  );
 }
+
+if (inputs.libraries.includes("sloth")) {
+  steps.push({
+    title: "Creating run configurations",
+    async task() {
+      await addRunConfigurations(projectDir, inputs.name);
+      return "Created run configurations";
+    },
+  });
+}
+
+await tasks(steps);
 
 type OutroOption = "idea" | "studio" | null;
 
@@ -177,13 +197,13 @@ if (options.length > 1) {
             case "idea":
               await openProject(
                 ideaLocation!,
-                pathUtil.join(inputs.location, inputs.name),
+                paths.join(inputs.location, inputs.name),
               );
               break;
             case "studio":
               await openProject(
                 studioLocation!,
-                pathUtil.join(inputs.location, inputs.name),
+                paths.join(inputs.location, inputs.name),
               );
               break;
           }
@@ -194,5 +214,5 @@ if (options.length > 1) {
 }
 
 outro(
-  `${green("TeamCode scaffolding complete!")}\n\n${gray("Project located at " + pathUtil.join(inputs.location, inputs.name))}`,
+  `${green("TeamCode scaffolding complete!")}\n\n${gray("Project located at " + paths.join(inputs.location, inputs.name))}`,
 );
