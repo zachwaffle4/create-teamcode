@@ -13,7 +13,6 @@ import {
   type Option,
   type Task,
 } from "@clack/prompts";
-import os from "os";
 import paths from "path";
 import { readFile, writeFile, glob } from "fs/promises";
 import { green, gray } from "picocolors";
@@ -21,11 +20,10 @@ import { createGradle } from "./src/gradle";
 import { findAndroidStudio, findIntelliJ, openProject } from "./src/ides";
 import { download } from "./src/git";
 import { addRunConfigurations } from "./src/configurations";
-import { isStandalone } from "./src/environment";
 
 intro(green("Dairy TeamCode Wizard"));
 
-const defaultDirectory = isStandalone() ? os.homedir() : process.cwd();
+const defaultDirectory = process.cwd();
 const validDirectory = /^[\w -]+$/;
 
 type Template = "empty" | "pedro";

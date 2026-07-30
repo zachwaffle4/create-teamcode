@@ -25,7 +25,7 @@
   },
   "scripts": {
     "start": "bun index.ts",
-    "build": "bun build index.ts --outdir dist --target bun",
+    "build": "bun build index.ts --outdir dist --target node",
     "compile:linux-x64": "bun build index.ts --compile --minify --outfile dist/linux-x64 --target bun-linux-x64",
     "compile:linux-arm64": "bun build index.ts --compile --minify --outfile dist/linux-arm64 --target bun-linux-arm64",
     "compile:windows-x64": "bun build index.ts --compile --minify --outfile dist/windows-x64 --target bun-windows-x64",
