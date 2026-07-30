@@ -145,7 +145,7 @@ if (inputs.samples) {
           const oldFile = await readFile(file, "utf-8");
           const newFile = oldFile.replaceAll(
             "org.firstinspires.ftc.robotcontroller.external.samples",
-            "org.firstinspires.ftc.temacode.samples",
+            "org.firstinspires.ftc.teamcode.samples",
           );
           await writeFile(file, newFile, "utf-8");
         }
