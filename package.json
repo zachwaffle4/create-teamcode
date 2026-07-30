@@ -14,6 +14,7 @@
     "@types/degit": "^2.8.6",
     "eslint": "^10.3.0",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.6",
     "prettier": "^3.8.3",
     "typescript-eslint": "^8.59.2"
   },
@@ -33,7 +34,11 @@
     "compile:darwin-arm64": "bun build index.ts --compile --minify --outfile dist/darwin-arm64 --target bun-darwin-arm64",
     "compile:linux-x64-musl": "bun build index.ts --compile --minify --outfile dist/linux-x64-musl --target bun-linux-x64-musl",
     "compile:linux-arm64-musl": "bun build index.ts --compile --minify --outfile dist/linux-arm64-musl --target bun-linux-arm64-musl",
-    "compile": "bun run compile:linux-x64 && bun run compile:linux-arm64 && bun run compile:windows-x64 && bun run compile:windows-arm64 && bun run compile:darwin-x64 && bun run compile:darwin-arm64 && bun run compile:linux-x64-musl && bun run compile:linux-arm64-musl"
+    "compile": "bun run compile:linux-x64 && bun run compile:linux-arm64 && bun run compile:windows-x64 && bun run compile:windows-arm64 && bun run compile:darwin-x64 && bun run compile:darwin-arm64 && bun run compile:linux-x64-musl && bun run compile:linux-arm64-musl",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "bin": {
     "create-teamcode": "./dist/index.js"
