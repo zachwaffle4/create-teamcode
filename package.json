@@ -1,7 +1,7 @@
 {
   "name": "create-teamcode",
   "type": "module",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "files": [
@@ -41,7 +41,7 @@
     "format:check": "prettier --check ."
   },
   "bin": {
-    "create-teamcode": "./dist/index.js"
+    "create-teamcode": "dist/index.js"
   },
   "license": "BSD-3-Clause"
 }
