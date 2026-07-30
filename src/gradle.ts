@@ -13,39 +13,41 @@ function getVersion(gradle: string): string {
 const TAB = "    ";
 const SLOTH_VERSION = "0.2.4";
 
+type Line = string | false | null | undefined;
+
+function block(name: string, body: Line[]): string {
+  const lines = body.filter((line): line is string => Boolean(line));
+  if (lines.length === 0) return `${name} {}`;
+
+  const indented = lines
+    .flatMap((line) => line.split("\n"))
+    .map((line) => TAB + line)
+    .join("\n");
+
+  return `${name} {\n${indented}\n}`;
+}
+
 export function createGradle(
   oldGradle: string,
   pedro: boolean,
   sloth: boolean,
   kotlin: boolean,
 ): string {
-  let output = "plugins {\n";
-
   const version = getVersion(oldGradle);
-  output += TAB + `id("dev.frozenmilk.teamcode") version "${version}"\n`;
 
-  if (sloth)
-    output +=
-      TAB +
-      `id("dev.frozenmilk.sinister.sloth.load") version "${SLOTH_VERSION}"\n`;
+  const plugins = block("plugins", [
+    `id("dev.frozenmilk.teamcode") version "${version}"`,
+    sloth &&
+      `id("dev.frozenmilk.sinister.sloth.load") version "${SLOTH_VERSION}"`,
+  ]);
 
-  output += "}\n\n";
+  const ftc = block("ftc", [
+    kotlin && "kotlin()",
+    "sdk.TeamCode()",
+    sloth && block("dairy", ["implementation(Sloth)"]),
+    pedro &&
+      block("pedro", ["implementation(ftc)", "implementation(telemetry)"]),
+  ]);
 
-  output += "ftc {\n";
-
-  if (kotlin) output += TAB + "kotlin()\n";
-
-  output += TAB + "sdk.TeamCode()\n";
-
-  if (sloth) {
-    output += `\n${TAB}dairy {\n${TAB + TAB}implementation(Sloth)\n${TAB}}\n`;
-  }
-
-  if (pedro) {
-    output += `\n${TAB}pedro {\n${TAB + TAB}implementation(ftc)\n${TAB + TAB}implementation(telemetry)\n${TAB}}\n`;
-  }
-
-  output += "}";
-
-  return output;
+  return `${plugins}\n\n${ftc}`;
 }
