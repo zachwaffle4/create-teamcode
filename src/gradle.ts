@@ -1,7 +1,13 @@
 const versionPattern = /id\("dev.frozenmilk.teamcode"\) version "([0-9.-]+)"/;
 
 function getVersion(gradle: string): string {
-  return gradle.match(versionPattern)?.[1]!;
+  const version = gradle.match(versionPattern)?.[1];
+  if (!version) {
+    throw new Error(
+      "Could not find dev.frozenmilk.teamcode version in gradle file",
+    );
+  }
+  return version;
 }
 
 const TAB = "    ";

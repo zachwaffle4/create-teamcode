@@ -14,7 +14,6 @@ import {
   type Task,
 } from "@clack/prompts";
 import os from "os";
-import degit from "degit";
 import paths from "path";
 import { readFile, writeFile, glob } from "fs/promises";
 import { green, gray } from "picocolors";

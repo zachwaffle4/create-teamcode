@@ -44,7 +44,9 @@ export function findIntelliJ(): string | null {
       .trim()
       .split("\n")[0];
     if (res && existsSync(res)) return res;
-  } catch {}
+  } catch {
+    // `which` throws when idea isn't on PATH; fall through to null
+  }
 
   return null;
 }
@@ -94,17 +96,16 @@ export function findAndroidStudio(): string | null {
       .trim()
       .split("\n")[0];
     if (res && existsSync(res)) return res;
-  } catch {}
-
-  return null;
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 async function runLaunchCommand(cmd: string[], label: string) {
   await new Promise<void>((resolve, reject) => {
     const subprocess = spawn(cmd[0]!, cmd.slice(1), {
-      stdin: "ignore",
-      stdout: "ignore",
-      stderr: "pipe",
+      stdio: ["ignore", "ignore", "pipe"],
       windowsHide: true,
     });
 
@@ -122,9 +123,7 @@ async function runLaunchCommand(cmd: string[], label: string) {
 
       const message = stderr.trim();
       reject(
-        new Error(
-          `Failed to launch ${label}${message ? `: ${message}` : ""}`,
-        ),
+        new Error(`Failed to launch ${label}${message ? `: ${message}` : ""}`),
       );
     });
   });
