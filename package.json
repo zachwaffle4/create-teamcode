@@ -1,5 +1,5 @@
 {
-  "name": "create-teamcode",
+  "name": "@zachwaffle4/create-teamcode",
   "type": "module",
   "version": "0.2.2",
   "main": "./dist/index.js",
