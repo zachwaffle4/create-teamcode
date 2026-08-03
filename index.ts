@@ -27,7 +27,7 @@ const defaultDirectory = process.cwd();
 const validDirectory = /^[\w -]+$/;
 
 type Template = "empty" | "pedro";
-type Library = "sloth" | "kotlin";
+type Library = "sloth" | "kotlin" | "nextftc";
 
 const inputs = await group(
   {
@@ -64,6 +64,7 @@ const inputs = await group(
         options: [
           { value: "kotlin", label: "Kotlin" },
           { value: "sloth", label: "Sloth" },
+          { value: "nextftc", label: "NextFTC v2" },
         ],
         required: false,
       }),
@@ -111,6 +112,7 @@ steps.push(
         inputs.template == "pedro",
         inputs.libraries.includes("sloth"),
         inputs.libraries.includes("kotlin"),
+        inputs.libraries.includes("nextftc"),
       );
       await writeFile(file, newGradle, "utf-8");
       return "Wrote Gradle files";

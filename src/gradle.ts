@@ -32,6 +32,7 @@ export function createGradle(
   pedro: boolean,
   sloth: boolean,
   kotlin: boolean,
+  nextftc: boolean,
 ): string {
   const version = getVersion(oldGradle);
 
@@ -47,6 +48,12 @@ export function createGradle(
     sloth && block("dairy", ["implementation(Sloth)"]),
     pedro &&
       block("pedro", ["implementation(ftc)", "implementation(telemetry)"]),
+    nextftc &&
+      block("next.v2", [
+        "implementation(control)",
+        "implementation(hardware)",
+        "implementation(robot)",
+      ]),
   ]);
 
   return `${plugins}\n\n${ftc}`;
